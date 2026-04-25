@@ -1,0 +1,361 @@
+import React, { useState, useMemo } from 'react';
+import { Calculator, AlertTriangle, CheckCircle2, ChevronRight, TrendingUp, Target, ShieldCheck, HelpCircle, Check, X, ArrowDownToLine } from 'lucide-react';
+
+export default function App() {
+  // стейт для калькулятора
+  const [revenue, setRevenue] = useState(15000000);
+  const [margin, setMargin] = useState(12);
+  const [receivables, setReceivables] = useState(3000000);
+  const [pain, setPain] = useState(null);
+  const [readiness, setReadiness] = useState({});
+  
+  // гипотеза: три тарифа для сравнения окупаемости
+  const tariffs = [
+    { id: 'basic', name: 'базовый', role: 'финансовый контролер', setupCost: 300000, monthlyCost: 100000 },
+    { id: 'optimal', name: 'оптимальный', role: 'cfo на аутсорсе', setupCost: 500000, monthlyCost: 150000 },
+    { id: 'pro', name: 'стратегический', role: 'cfo + фин. отдел', setupCost: 800000, monthlyCost: 250000 }
+  ];
+
+  // логика калькулятора (прозрачная и честная)
+  const calculations = useMemo(() => {
+    // гипотеза 1 (p&l): внедрение упр. учета и бюджетирования дает +2% к рентабельности ежемесячно
+    const monthlyExtraProfit = revenue * 0.02;
+    
+    // гипотеза 2 (cashflow): системная работа с дебиторкой возвращает в оборот 15% зависших средств разово
+    const recoveredCash = receivables * 0.15;
+    
+    // расчет окупаемости для каждого тарифа (строго и прозрачно)
+    const tariffsRoi = tariffs.map(tariff => {
+      // внедрение окупается за счет новой ежемесячной прибыли
+      const setupPaybackMonths = monthlyExtraProfit > 0 ? (tariff.setupCost / monthlyExtraProfit).toFixed(1) : 0;
+      
+      // roi работы cfo считается только от регулярной прибыли (без учета разовых возвратов)
+      const cfoMonthlyMultiplier = monthlyExtraProfit > 0 ? (monthlyExtraProfit / tariff.monthlyCost).toFixed(1) : 0;
+      
+      return { ...tariff, setupPaybackMonths, cfoMonthlyMultiplier };
+    });
+
+    return {
+      monthlyExtraProfit,
+      recoveredCash,
+      tariffsRoi
+    };
+  }, [revenue, margin, receivables]);
+
+  const formatCurrency = (value) => {
+    return new Intl.NumberFormat('ru-RU', {
+      style: 'currency',
+      currency: 'RUB',
+      maximumFractionDigits: 0
+    }).format(value);
+  };
+
+  // динамический контент для шага 2 (калькулятор)
+  const stepTwoContent = useMemo(() => {
+    switch(pain) {
+      case 'cashgap': 
+        return { title: 'расчет потенциала ликвидности', desc: 'за счет устранения кассовых разрывов и работы с дебиторкой' };
+      case 'growth': 
+        return { title: 'расчет потенциала прибыли', desc: 'за счет среза неэффективных костов и масштабирования рентабельности' };
+      case 'chaos': 
+        return { title: 'оценка скрытых резервов', desc: 'за счет прозрачного учета и оцифровки слепых зон' };
+      case 'assets': 
+        return { title: 'расчет разморозки капитала', desc: 'за счет оптимизации запасов и системной работы с долгами' };
+      default: 
+        return { title: 'расчет финансового потенциала', desc: 'за счет системного управления корпоративными финансами' };
+    }
+  }, [pain]);
+
+  // динамический контент для призыва к действию (с разделением метрик)
+  const ctaContent = useMemo(() => {
+    const profit = formatCurrency(calculations.monthlyExtraProfit);
+    const cash = formatCurrency(calculations.recoveredCash);
+
+    switch(pain) {
+      case 'cashgap': 
+        return { title: 'обсудить план выхода из кассовых разрывов', desc: `мы покажем, как разово вернуть в кассу ${cash} и взять движение денег под жесткий контроль.` };
+      case 'growth': 
+        return { title: 'пробить потолок прибыли', desc: `мы покажем, как найти скрытые резервы на ${profit} ежемесячно и масштабировать вашу личную прибыль.` };
+      case 'chaos': 
+        return { title: 'навести порядок в цифрах и найти деньги', desc: `покажем, как прозрачный учет поможет забирать из бизнеса дополнительные ${profit} каждый месяц.` };
+      case 'assets': 
+        return { title: 'разморозить активы и вернуть деньги в оборот', desc: `мы рассчитали, что системная работа с активами может вернуть вам до ${cash} живых денег. давайте обсудим план действий.` };
+      default: 
+        return { title: 'разблокировать план роста дивидендов', desc: `мы готовы показать, как генерировать дополнительные ${profit} в месяц. давайте проведем 20-минутный zoom-разбор.` };
+    }
+  }, [pain, calculations.monthlyExtraProfit, calculations.recoveredCash]);
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-200 font-sans selection:bg-emerald-500 selection:text-white pb-20">
+      
+      {/* блок 1: персонализированный оффер */}
+      <section className="max-w-4xl mx-auto pt-16 px-6">
+        <div className="flex items-center space-x-4 mb-6">
+          <div className="w-16 h-16 rounded-full border-2 border-emerald-500 bg-slate-800 flex items-center justify-center overflow-hidden relative">
+            <Target className="text-slate-400 w-8 h-8" />
+            <div className="absolute bottom-0 right-0 w-4 h-4 bg-emerald-500 rounded-full border-2 border-slate-900"></div>
+          </div>
+          <div>
+            <p className="text-emerald-400 font-medium tracking-wide text-sm uppercase">оценка эффективности</p>
+            <h1 className="text-3xl md:text-4xl font-bold text-white mt-1">
+              Довольны ли вы эффективностью бизнеса и размером своих дивидендов?
+            </h1>
+          </div>
+        </div>
+        <p className="text-xl text-slate-400 leading-relaxed max-w-2xl">
+          оборот компании может расти, но это не всегда означает пропорциональный рост дохода владельца. предлагаем провести самодиагностику и посмотреть на цифрах: работает ли ваш капитал на максимум и как системное управление финансами поможет увеличить дивиденды.
+        </p>
+      </section>
+
+      {/* блок 2: диагностика */}
+      <section className="max-w-4xl mx-auto mt-16 px-6">
+        <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
+          <AlertTriangle className="mr-3 text-amber-400" />
+          шаг 1: отметьте симптомы, которые вам знакомы
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {[
+            { id: 'cashgap', title: 'кассовые разрывы', desc: 'прибыль по отчетам есть, но на счете не хватает денег на налоги или выплаты' },
+            { id: 'growth', title: 'потолок прибыли', desc: 'выручка и количество проектов растут, а чистая прибыль собственника стоит на месте' },
+            { id: 'chaos', title: 'управление вслепую', desc: 'нет прозрачных отчетов, решения принимаются на интуиции, а не на твердых цифрах' },
+            { id: 'assets', title: 'замороженные деньги', desc: 'слишком много средств оседает в просроченной дебиторке или запасах' }
+          ].map((item) => (
+            <button
+              key={item.id}
+              onClick={() => {
+                setPain(item.id);
+                // гипотеза: пресеты калькулятора под выбранную проблему
+                if (item.id === 'cashgap') { setMargin(5); setReceivables(10000000); }
+                if (item.id === 'growth') { setRevenue(80000000); setMargin(8); }
+                if (item.id === 'chaos') { setRevenue(30000000); setMargin(10); setReceivables(5000000); }
+                if (item.id === 'assets') { setReceivables(15000000); }
+              }}
+              className={`p-6 rounded-2xl border transition-all duration-300 text-left ${
+                pain === item.id 
+                  ? 'bg-emerald-500/10 border-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.2)]' 
+                  : 'bg-slate-900 border-slate-800 hover:border-slate-600'
+              }`}
+            >
+              <h3 className="font-semibold text-lg text-white mb-2">{item.title}</h3>
+              <p className="text-slate-400 text-sm leading-relaxed">{item.desc}</p>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* секция с шагами 2, 3 и 4 */}
+      <section className="max-w-4xl mx-auto mt-20 px-6">
+        
+        {/* шаг 2: roi-калькулятор */}
+        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 relative overflow-hidden mb-12">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl"></div>
+          
+          <h2 className="text-2xl font-bold text-white mb-8 flex items-center relative z-10">
+            <Calculator className="mr-3 text-emerald-400" />
+            шаг 2: {stepTwoContent.title}
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 relative z-10">
+            
+            {/* панель ввода */}
+            <div className="space-y-8">
+              <div>
+                <div className="flex justify-between mb-2">
+                  <label className="text-sm font-medium text-slate-400">среднемесячная выручка</label>
+                  <span className="text-white font-semibold">{formatCurrency(revenue)}</span>
+                </div>
+                <input 
+                  type="range" 
+                  min="5000000" 
+                  max="100000000" 
+                  step="1000000"
+                  value={revenue}
+                  onChange={(e) => setRevenue(Number(e.target.value))}
+                  className="w-full accent-emerald-500"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between mb-2">
+                  <label className="text-sm font-medium text-slate-400">текущая рентабельность</label>
+                  <span className="text-white font-semibold">{margin}%</span>
+                </div>
+                <input 
+                  type="range" 
+                  min="1" 
+                  max="50" 
+                  step="1"
+                  value={margin}
+                  onChange={(e) => setMargin(Number(e.target.value))}
+                  className="w-full accent-emerald-500"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between mb-2">
+                  <label className="text-sm font-medium text-slate-400">объем дебиторки</label>
+                  <span className="text-white font-semibold">{formatCurrency(receivables)}</span>
+                </div>
+                <input 
+                  type="range" 
+                  min="0" 
+                  max="20000000" 
+                  step="500000"
+                  value={receivables}
+                  onChange={(e) => setReceivables(Number(e.target.value))}
+                  className="w-full accent-emerald-500"
+                />
+              </div>
+            </div>
+
+            {/* панель результатов (прозрачное разделение метрик) */}
+            <div className="bg-slate-950 rounded-2xl p-6 border border-slate-800 flex flex-col justify-center">
+              <h3 className="text-sm font-medium text-slate-400 mb-6 uppercase tracking-wider text-center">ваш скрытый потенциал:</h3>
+              
+              <div className="space-y-8">
+                {/* метрика 1: регулярная прибыль */}
+                <div className="text-center pb-6 border-b border-slate-800">
+                  <p className="text-sm text-slate-400 mb-2 flex items-center justify-center">
+                    <TrendingUp className="w-4 h-4 mr-2 text-emerald-400" />
+                    ежемесячный прирост прибыли
+                  </p>
+                  <p className="text-3xl font-bold text-emerald-400">
+                    +{formatCurrency(calculations.monthlyExtraProfit)} / мес
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-2 uppercase tracking-wide">регулярный эффект (срез костов)</p>
+                </div>
+
+                {/* метрика 2: разовый кэш */}
+                <div className="text-center">
+                  <p className="text-sm text-slate-400 mb-2 flex items-center justify-center">
+                    <ArrowDownToLine className="w-4 h-4 mr-2 text-amber-400" />
+                    капитал к возврату в оборот
+                  </p>
+                  <p className="text-2xl font-bold text-slate-200">
+                    +{formatCurrency(calculations.recoveredCash)}
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-2 uppercase tracking-wide">разовый эффект (работа с долгами)</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* шаг 3: квалификация клиента */}
+        <h3 className="text-xl font-bold text-white mb-6 flex items-center">
+          <HelpCircle className="mr-3 text-amber-400" />
+          шаг 3: проверка готовности менять ситуацию вместе
+        </h3>
+        
+        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 mb-12">
+          <p className="text-slate-400 mb-6">
+            я не беру в работу проекты, если собственник не готов к изменениям. рост бизнеса требует жестких управленческих решений. ответьте честно: готовы ли вы действовать?
+          </p>
+          
+          <div className="space-y-4">
+            {[
+              { id: 'q1', text: 'закрывать убыточные направления, даже если они исторически важны для вас' },
+              { id: 'q2', text: 'расставаться с неэффективными сотрудниками ради сохранения маржинальности' },
+              { id: 'q3', text: 'внедрить жесткую дисциплину предоставления данных для всей команды' }
+            ].map((q) => (
+              <div key={q.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-slate-950 rounded-xl border border-slate-800/50 gap-4">
+                <span className="text-sm font-medium text-slate-300">{q.text}</span>
+                <div className="flex space-x-2 shrink-0">
+                  <button 
+                    onClick={() => setReadiness({ ...readiness, [q.id]: true })}
+                    className={`px-4 py-2 rounded-lg text-sm font-bold flex items-center transition-colors ${readiness[q.id] === true ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/50' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}
+                  >
+                    <Check className="w-4 h-4 mr-1" />
+                    да
+                  </button>
+                  <button 
+                    onClick={() => setReadiness({ ...readiness, [q.id]: false })}
+                    className={`px-4 py-2 rounded-lg text-sm font-bold flex items-center transition-colors ${readiness[q.id] === false ? 'bg-red-500/20 text-red-400 border border-red-500/50' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}
+                  >
+                    <X className="w-4 h-4 mr-1" />
+                    нет
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {Object.values(readiness).includes(false) && (
+             <div className="mt-6 p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-400 text-sm flex items-start">
+               <AlertTriangle className="w-5 h-5 mr-3 shrink-0" />
+               <p>честная оценка: если вы не готовы к непопулярным решениям, мы не сможем пробить потолок прибыли и мои услуги не окупятся. нам обязательно нужно обсудить этот барьер на встрече.</p>
+             </div>
+          )}
+        </div>
+
+        {/* шаг 4: тарифы и окупаемость */}
+        <h3 className="text-xl font-bold text-white mb-6 flex items-center">
+          <ShieldCheck className="mr-3 text-emerald-400" />
+          шаг 4: окупаемость форматов работы
+        </h3>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {calculations.tariffsRoi.map((tariff) => (
+            <div key={tariff.id} className={`bg-slate-900 border rounded-2xl p-6 relative flex flex-col ${tariff.id === 'optimal' ? 'border-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.15)]' : 'border-slate-800'}`}>
+              {tariff.id === 'optimal' && (
+                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-emerald-500 text-slate-950 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
+                  популярный
+                </div>
+              )}
+              
+              <div className="mb-6">
+                <h4 className="text-lg font-bold text-white">{tariff.name}</h4>
+                <p className="text-sm text-slate-400">{tariff.role}</p>
+              </div>
+
+              <div className="space-y-4 flex-grow">
+                <div className="pb-4 border-b border-slate-800/50">
+                  <p className="text-xs text-slate-500 mb-1">стоимость внедрения учета</p>
+                  <div className="flex justify-between items-baseline">
+                    <span className="text-sm font-medium text-slate-300">{formatCurrency(tariff.setupCost)}</span>
+                    <span className="text-sm font-bold text-amber-400">окупится за {tariff.setupPaybackMonths} мес.</span>
+                  </div>
+                </div>
+
+                <div className="pb-4 border-b border-slate-800/50">
+                  <p className="text-xs text-slate-500 mb-1">ежемесячное сопровождение</p>
+                  <div className="flex justify-between items-baseline">
+                    <span className="text-sm font-medium text-slate-300">{formatCurrency(tariff.monthlyCost)}</span>
+                    <span className="text-sm font-bold text-emerald-400 flex items-center">
+                      возврат x{tariff.cfoMonthlyMultiplier}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              
+              <button className={`mt-6 w-full py-3 rounded-xl text-sm font-bold transition-colors ${tariff.id === 'optimal' ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400' : 'bg-slate-800 text-white hover:bg-slate-700'}`}>
+                выбрать формат
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* блок 4: призыв к действию */}
+      <section className="max-w-4xl mx-auto mt-16 px-6 text-center">
+        <div className="bg-gradient-to-r from-emerald-900/40 to-slate-900 border border-emerald-500/20 rounded-3xl p-10">
+          <h2 className="text-3xl font-bold text-white mb-4">
+            {ctaContent.title}
+          </h2>
+          <p className="text-slate-400 mb-8 max-w-xl mx-auto">
+            {ctaContent.desc}
+          </p>
+          <button className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-lg px-8 py-4 rounded-xl transition-all duration-300 flex items-center mx-auto shadow-[0_0_30px_rgba(16,185,129,0.3)] hover:shadow-[0_0_40px_rgba(16,185,129,0.5)] transform hover:-translate-y-1">
+            выбрать время в календаре
+            <ChevronRight className="ml-2 w-5 h-5" />
+          </button>
+          <p className="text-xs text-slate-500 mt-4 flex items-center justify-center">
+            <CheckCircle2 className="w-3 h-3 mr-1" />
+            бесплатно - без спама - только цифры
+          </p>
+        </div>
+      </section>
+
+    </div>
+  );
+}
